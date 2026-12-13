@@ -1,0 +1,22 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "inference",
+      "question": "Did the forest grow last year?",
+      "key_points": ["Not in the passage"],
+      "evidence_quote": "Mangroves convert sunlight into sugar in the canopy",
+      "choices": ["Yes", "Yes", "No", "No"],
+      "correct_index": 4
+    },
+    {
+      "id": "q2",
+      "type": "inference",
+      "question": "Is this a yes or no question again?",
+      "key_points": ["Invented point"],
+      "evidence_quote": "short",
+      "choices": ["A", "B", "C"],
+      "correct_index": 0
+    }
+  ]
+}

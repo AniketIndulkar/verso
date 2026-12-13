@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://verso.dev/schemas/capture.json",
+  "title": "Capture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "text",
+    "sourceType",
+    "state",
+    "createdAt",
+    "updatedAt",
+    "syncState"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1 },
+    "title": { "type": ["string", "null"] },
+    "url": { "type": ["string", "null"] },
+    "sourceType": {
+      "type": "string",
+      "enum": [
+        "PROCESS_TEXT",
+        "SHARE",
+        "URL",
+        "SCREENSHOT",
+        "CLIPBOARD",
+        "SCAN",
+        "PASTE",
+        "EXTENSION",
+        "IOS_SHARE"
+      ]
+    },
+    "state": {
+      "type": "string",
+      "enum": ["NEW", "QUIZZED", "DISMISSED"]
+    },
+    "createdAt": { "type": "integer", "minimum": 0 },
+    "updatedAt": { "type": "integer", "minimum": 0 },
+    "syncState": {
+      "type": "string",
+      "enum": ["LOCAL_ONLY", "PENDING", "SYNCED", "CONFLICT"]
+    }
+  }
+}

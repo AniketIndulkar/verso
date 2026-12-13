@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  banned-word:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail if the banned product word appears
+        run: bash .github/scripts/check-banned-word.sh
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject tracked secret files
+        run: bash scripts/check-config.sh
+      - name: Install gitleaks
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+      - name: Scan git history
+        run: "$RUNNER_TEMP/gitleaks" detect --source . --config .gitleaks.toml --redact --verbose
+
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: contracts/package-lock.json
+      - name: Test Node packages that exist
+        run: |
+          set -eu
+          found=0
+          for dir in contracts extension web functions; do
+            if [ ! -f "$dir/package.json" ]; then
+              echo "skip $dir (no package.json)"
+              continue
+            fi
+            found=1
+            echo "== $dir =="
+            (cd "$dir" && npm ci && npm test)
+            if jq -e '.scripts.build' "$dir/package.json" >/dev/null; then
+              (cd "$dir" && npm run build)
+            fi
+          done
+          test "$found" -eq 1
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Install compile SDK
+        run: |
+          set -eu
+          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -1)"
+          test -n "$sdkmanager"
+          yes | "$sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-37.1" "build-tools;37.0.0"
+      - name: Shared tests, Android assemble, iOS klib
+        run: ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug :shared:compileKotlinIosSimulatorArm64 :shared:compileTestKotlinIosSimulatorArm64 --stacktrace
+
+  ios-placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate iOS Compose hosting wiring
+        run: python3 .github/scripts/check-ios-scaffold.py
+      - name: macOS-only note
+        run: echo "xcodebuild and embedAndSignAppleFrameworkForXcode require macOS/Xcode and are not run on Linux."

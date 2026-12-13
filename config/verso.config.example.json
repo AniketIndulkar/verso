@@ -1,0 +1,19 @@
+{
+  "limits": {
+    "tutorCallMaxSeconds": 300,
+    "tutorCallHardMaxSeconds": 480,
+    "tutorDailySecondsPerUser": 900,
+    "tutorDailySecondsMaxAllowed": 1800,
+    "recallCallMaxSeconds": 120,
+    "silenceAutoEndSeconds": 30
+  },
+  "flags": {
+    "tutorCallsEnabled": true,
+    "cloudFallbackAllowed": true,
+    "killSwitch": false
+  },
+  "models": {
+    "liveModel": "gemini-3.8-live",
+    "cloudModel": ""
+  }
+}
