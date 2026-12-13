@@ -1,0 +1,22 @@
+title = "verso"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder templates. They are not credentials."
+paths = [
+  '''(^|/)[^/]*\.example$''',
+  '''(^|/)\.env\.example$''',
+  '''google-services\.json\.example$''',
+  '''GoogleService-Info\.plist\.example$''',
+  '''\.firebaserc\.example$''',
+  '''verso\.config\.example\.json$''',
+]
+regexTarget = "line"
+regexes = [
+  '''REPLACE_ME''',
+  '''your-firebase-project-id''',
+  '''your-project\.firebaseapp\.com''',
+  '''your-project\.appspot\.com''',
+]

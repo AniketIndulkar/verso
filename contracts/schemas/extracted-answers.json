@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://verso.dev/schemas/extracted-answers.json",
+  "title": "ExtractedAnswers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answers"],
+  "properties": {
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "answer_text"],
+        "properties": {
+          "question_id": { "type": "string", "minLength": 1 },
+          "answer_text": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

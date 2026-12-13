@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://verso.dev/schemas/call-card.json",
+  "title": "CallCard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "got_it",
+    "still_fuzzy",
+    "one_line_summary",
+    "key_quote"
+  ],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "got_it": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "still_fuzzy": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "one_line_summary": { "type": "string", "minLength": 1 },
+    "key_quote": { "type": "string", "minLength": 1 }
+  }
+}

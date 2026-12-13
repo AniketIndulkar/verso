@@ -1,0 +1,12 @@
+{
+  "score": 2,
+  "hit": [
+    "Aerial roots slow the tide"
+  ],
+  "missed": [
+    "Silt settles"
+  ],
+  "contradiction": false,
+  "evidence_quote": "Aerial roots slow the tide, so silt settles and the shoreline grows seaward.",
+  "feedback": "Only key points from the question can count."
+}

@@ -1,0 +1,56 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "type": "recall",
+      "question": "What happens when aerial roots slow the tide?",
+      "key_points": [
+        "Aerial roots slow the tide",
+        "Silt settles",
+        "The shoreline grows seaward"
+      ],
+      "evidence_quote": "Aerial roots slow the tide, so silt settles and the shoreline grows seaward.",
+      "choices": [
+        "Silt settles and the shoreline grows seaward",
+        "The canopy starts producing more sugar",
+        "Crabs stop shredding fallen leaves",
+        "Peat soils dry out within a day"
+      ],
+      "correct_index": 0
+    },
+    {
+      "id": "q2",
+      "type": "inference",
+      "question": "Why would clearing the forest raise carbon in the air?",
+      "key_points": [
+        "The forest stores carbon in peat soils",
+        "Clearing the forest releases that carbon"
+      ],
+      "evidence_quote": "when the forest is cleared, that buried carbon returns to the air within a few decades",
+      "choices": [
+        "Because buried carbon returns to the air after clearing",
+        "Because crabs stop feeding mud bacteria",
+        "Because aerial roots start storing oxygen",
+        "Because silt can no longer settle"
+      ],
+      "correct_index": 0
+    },
+    {
+      "id": "q3",
+      "type": "main_idea",
+      "question": "What is this passage mainly about?",
+      "key_points": [
+        "Mangrove forests store carbon for a long time",
+        "Clearing them can send that carbon back to the air"
+      ],
+      "evidence_quote": "The mangrove forest stores carbon in deep peat soils for centuries.",
+      "choices": [
+        "How mangrove forests store carbon and lose it when cleared",
+        "How crabs digest bacteria in river water",
+        "How tides build cities on silt",
+        "How peat soils form in grasslands"
+      ],
+      "correct_index": 0
+    }
+  ]
+}

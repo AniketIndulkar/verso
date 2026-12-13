@@ -1,0 +1,12 @@
+{
+  "score": 1,
+  "hit": [
+    "Aerial roots slow the tide",
+    "Silt settles",
+    "The shoreline grows seaward"
+  ],
+  "missed": [],
+  "contradiction": true,
+  "evidence_quote": "Aerial roots slow the tide, so silt settles and the shoreline grows seaward.",
+  "feedback": "The answer contradicts the passage, so the score cannot stay at 3."
+}

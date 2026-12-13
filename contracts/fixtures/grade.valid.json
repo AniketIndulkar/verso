@@ -1,0 +1,13 @@
+{
+  "score": 2,
+  "hit": [
+    "Aerial roots slow the tide",
+    "Silt settles"
+  ],
+  "missed": [
+    "The shoreline grows seaward"
+  ],
+  "contradiction": false,
+  "evidence_quote": "Aerial roots slow the tide, so silt settles and the shoreline grows seaward.",
+  "feedback": "You caught that aerial roots slow the tide so silt can settle. The text also says the shoreline grows seaward."
+}

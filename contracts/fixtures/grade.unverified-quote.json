@@ -1,0 +1,13 @@
+{
+  "score": 1,
+  "hit": [
+    "Aerial roots slow the tide"
+  ],
+  "missed": [
+    "Silt settles",
+    "The shoreline grows seaward"
+  ],
+  "contradiction": false,
+  "evidence_quote": "The canopy stores sunlight as sugar for the crabs.",
+  "feedback": "The supplied quote is not in the passage, so the stored question quote is used."
+}

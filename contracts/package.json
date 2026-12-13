@@ -1,0 +1,13 @@
+{
+  "name": "@verso/contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-types.mjs",
+    "test": "npm run generate && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "json-schema-to-typescript": "^15.0.4"
+  }
+}
