@@ -1,0 +1,164 @@
+package dev.novanest.verso.capture
+
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
+import dev.novanest.verso.VersoApp
+import dev.novanest.verso.domain.SourceType
+import dev.novanest.verso.ui.CaptureSheetContent
+import dev.novanest.verso.ui.CaptureSheetState
+import dev.novanest.verso.ui.VersoTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class CaptureSheetActivity : ComponentActivity() {
+    private val extractor = ArticleExtractor()
+    private val sheetState = mutableStateOf(
+        CaptureSheetState(fullText = "", loading = true),
+    )
+    private val savingState = mutableStateOf(false)
+    private val sourceTypeState = mutableStateOf(SourceType.PROCESS_TEXT)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        setContent {
+            var sheet by sheetState
+            var saving by savingState
+            val sourceType by sourceTypeState
+            val scope = rememberCoroutineScope()
+            VersoTheme {
+                CaptureSheetContent(
+                    state = sheet,
+                    saving = saving,
+                    onDismiss = { finish() },
+                    onSaveForLater = { excerpt, sectionIdx ->
+                        if (saving) return@CaptureSheetContent
+                        savingState.value = true
+                        scope.launch {
+                            try {
+                                VersoApp.instance.captureRepository.saveCapture(
+                                    text = sheet.fullText.ifBlank { excerpt },
+                                    sourceType = sourceType,
+                                    title = sheet.title,
+                                    url = sheet.url,
+                                    passageText = excerpt,
+                                    sectionIdx = sectionIdx,
+                                )
+                                Toast.makeText(
+                                    this@CaptureSheetActivity,
+                                    "Saved to Inbox",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                                finish()
+                            } catch (_: Exception) {
+                                savingState.value = false
+                                Toast.makeText(
+                                    this@CaptureSheetActivity,
+                                    "Could not save capture",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    },
+                )
+            }
+        }
+
+        lifecycleScope.launch {
+            val resolved = resolveIntent(intent)
+            sourceTypeState.value = resolved.sourceType
+            sheetState.value = resolved.state
+        }
+    }
+
+    private suspend fun resolveIntent(intent: Intent?): ResolvedCapture {
+        if (intent == null) {
+            return ResolvedCapture(
+                sourceType = SourceType.SHARE,
+                state = CaptureSheetState(
+                    fullText = "",
+                    errorMessage = "Nothing to capture",
+                ),
+            )
+        }
+        return when (intent.action) {
+            Intent.ACTION_PROCESS_TEXT -> {
+                val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
+                ResolvedCapture(
+                    sourceType = SourceType.PROCESS_TEXT,
+                    state = CaptureSheetState(fullText = text, loading = false),
+                )
+            }
+            Intent.ACTION_SEND -> {
+                val shared = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+                val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)
+                if (ArticleExtractor.looksLikeUrl(shared)) {
+                    try {
+                        val article = withContext(Dispatchers.IO) {
+                            extractor.extract(shared.trim())
+                        }
+                        ResolvedCapture(
+                            sourceType = SourceType.URL,
+                            state = CaptureSheetState(
+                                fullText = article.text,
+                                title = article.title ?: subject,
+                                url = article.url,
+                                loading = false,
+                                errorMessage = if (article.text.isBlank()) {
+                                    "No article text found at that URL"
+                                } else {
+                                    null
+                                },
+                            ),
+                        )
+                    } catch (error: Exception) {
+                        ResolvedCapture(
+                            sourceType = SourceType.URL,
+                            state = CaptureSheetState(
+                                fullText = "",
+                                url = shared.trim(),
+                                title = subject,
+                                loading = false,
+                                errorMessage = error.message ?: "Could not extract article",
+                            ),
+                        )
+                    }
+                } else {
+                    ResolvedCapture(
+                        sourceType = SourceType.SHARE,
+                        state = CaptureSheetState(
+                            fullText = shared,
+                            title = subject,
+                            loading = false,
+                            errorMessage = if (shared.isBlank()) "Nothing to capture" else null,
+                        ),
+                    )
+                }
+            }
+            else -> ResolvedCapture(
+                sourceType = SourceType.SHARE,
+                state = CaptureSheetState(
+                    fullText = "",
+                    loading = false,
+                    errorMessage = "Unsupported capture intent",
+                ),
+            )
+        }
+    }
+
+    private data class ResolvedCapture(
+        val sourceType: SourceType,
+        val state: CaptureSheetState,
+    )
+}
