@@ -12,11 +12,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import dev.novanest.verso.VersoApp
+import dev.novanest.verso.ai.AiResult
 import dev.novanest.verso.domain.SourceType
+import dev.novanest.verso.domain.TextMetrics
+import dev.novanest.verso.quiz.QuestionsPreviewActivity
 import dev.novanest.verso.ui.CaptureSheetContent
 import dev.novanest.verso.ui.CaptureSheetState
+import dev.novanest.verso.ui.PrefetchState
 import dev.novanest.verso.ui.VersoTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -27,6 +32,9 @@ class CaptureSheetActivity : ComponentActivity() {
     )
     private val savingState = mutableStateOf(false)
     private val sourceTypeState = mutableStateOf(SourceType.PROCESS_TEXT)
+    private val prefetchState = mutableStateOf<PrefetchState>(PrefetchState.Idle)
+    private var prefetchJob: Job? = null
+    private var prefetchForExcerpt: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,13 +43,53 @@ class CaptureSheetActivity : ComponentActivity() {
         setContent {
             var sheet by sheetState
             var saving by savingState
+            var prefetch by prefetchState
             val sourceType by sourceTypeState
             val scope = rememberCoroutineScope()
             VersoTheme {
                 CaptureSheetContent(
                     state = sheet,
                     saving = saving,
+                    prefetch = prefetch,
+                    firebaseConfigured = VersoApp.instance.firebaseConfigured,
                     onDismiss = { finish() },
+                    onExcerptChanged = { excerpt -> schedulePrefetch(excerpt) },
+                    onQuizNow = { excerpt, sectionIdx ->
+                        val ready = prefetchState.value as? PrefetchState.Ready ?: return@CaptureSheetContent
+                        if (saving) return@CaptureSheetContent
+                        savingState.value = true
+                        scope.launch {
+                            try {
+                                VersoApp.instance.captureRepository.saveCapture(
+                                    text = sheet.fullText.ifBlank { excerpt },
+                                    sourceType = sourceType,
+                                    title = sheet.title,
+                                    url = sheet.url,
+                                    passageText = excerpt,
+                                    sectionIdx = sectionIdx,
+                                )
+                                startActivity(
+                                    Intent(this@CaptureSheetActivity, QuestionsPreviewActivity::class.java)
+                                        .putExtra(
+                                            QuestionsPreviewActivity.EXTRA_QUESTIONS_JSON,
+                                            QuestionsPreviewActivity.encode(ready.questions),
+                                        )
+                                        .putExtra(
+                                            QuestionsPreviewActivity.EXTRA_SOURCE,
+                                            ready.source.name,
+                                        ),
+                                )
+                                finish()
+                            } catch (_: Exception) {
+                                savingState.value = false
+                                Toast.makeText(
+                                    this@CaptureSheetActivity,
+                                    "Could not open quiz",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    },
                     onSaveForLater = { excerpt, sectionIdx ->
                         if (saving) return@CaptureSheetContent
                         savingState.value = true
@@ -79,6 +127,41 @@ class CaptureSheetActivity : ComponentActivity() {
             val resolved = resolveIntent(intent)
             sourceTypeState.value = resolved.sourceType
             sheetState.value = resolved.state
+        }
+    }
+
+    private fun schedulePrefetch(excerpt: String) {
+        val words = TextMetrics.wordCount(excerpt)
+        if (words < TextMetrics.MIN_USEFUL_WORDS) {
+            prefetchJob?.cancel()
+            prefetchForExcerpt = excerpt
+            prefetchState.value = PrefetchState.TooShort
+            return
+        }
+        if (excerpt == prefetchForExcerpt && prefetchState.value is PrefetchState.Ready) {
+            return
+        }
+        if (excerpt == prefetchForExcerpt && prefetchState.value is PrefetchState.Loading) {
+            return
+        }
+        prefetchJob?.cancel()
+        prefetchForExcerpt = excerpt
+        prefetchState.value = PrefetchState.Loading
+        prefetchJob = lifecycleScope.launch {
+            when (val result = withContext(Dispatchers.Default) {
+                VersoApp.instance.comprehensionAi.generateQuestions(excerpt)
+            }) {
+                is AiResult.Ok -> {
+                    if (prefetchForExcerpt == excerpt) {
+                        prefetchState.value = PrefetchState.Ready(result.value, result.source)
+                    }
+                }
+                is AiResult.Err -> {
+                    if (prefetchForExcerpt == excerpt) {
+                        prefetchState.value = PrefetchState.Failed(result.message, result.status)
+                    }
+                }
+            }
         }
     }
 

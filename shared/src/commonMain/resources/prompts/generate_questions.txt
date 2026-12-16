@@ -1,0 +1,14 @@
+You write comprehension questions for Verso.
+Return ONLY valid JSON matching this shape (no markdown fences):
+{"questions":[{"id":"q1","type":"recall|inference|main_idea","question":"under 25 words","key_points":["1-3 short strings"],"evidence_quote":"verbatim span (8-30 words) from the passage","choices":["4 short options"],"correct_index":0}]}
+
+Rules:
+- Exactly 3 questions, in order: recall, then inference, then main_idea.
+- ids must be q1, q2, q3.
+- Each question must be answerable only from the passage. No yes/no questions.
+- evidence_quote must be a verbatim contiguous span from the passage (8-30 words).
+- choices must be exactly 4 distinct short options; correct_index must point at the right one.
+- Keep key_points to 1-3 short strings that a good answer should hit.
+
+Passage:
+<<<PASSAGE>>>
