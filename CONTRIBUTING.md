@@ -8,7 +8,9 @@ By contributing, you agree that your contributions are licensed under the Apache
 ./scripts/setup.sh
 ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug
 cd contracts && npm test
+cd ../extension && npm ci && npm test && npm run build
 ```
+
 
 Linux can compile the iOS Kotlin libraries:
 
@@ -22,7 +24,9 @@ Linking the iOS app and running it need Xcode on a Mac. Open `iosApp/iosApp.xcod
 
 - Shared rules: `./gradlew :shared:testAndroidHostTest`
 - Contracts: `cd contracts && npm test`
+- Extension: `cd extension && npm test && npm run build`
 - Secret files: `bash scripts/check-config.sh`
+
 
 ## Pull requests
 
