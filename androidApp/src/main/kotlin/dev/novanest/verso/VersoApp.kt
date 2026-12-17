@@ -1,6 +1,9 @@
 package dev.novanest.verso
 
 import android.app.Application
+import dev.novanest.verso.ai.AndroidComprehensionAiFactory
+import dev.novanest.verso.ai.ComprehensionAi
+import dev.novanest.verso.ai.FirebaseConfig
 import dev.novanest.verso.data.CaptureRepository
 import dev.novanest.verso.data.VersoDatabase
 import dev.novanest.verso.data.createVersoDatabase
@@ -10,12 +13,18 @@ class VersoApp : Application() {
         private set
     lateinit var captureRepository: CaptureRepository
         private set
+    lateinit var comprehensionAi: ComprehensionAi
+        private set
+    var firebaseConfigured: Boolean = false
+        private set
 
     override fun onCreate() {
         super.onCreate()
         instance = this
         database = createVersoDatabase(this)
         captureRepository = CaptureRepository(database)
+        firebaseConfigured = FirebaseConfig.isPresent(this)
+        comprehensionAi = AndroidComprehensionAiFactory.create(this)
     }
 
     companion object {

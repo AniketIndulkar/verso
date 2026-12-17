@@ -1,5 +1,10 @@
 # Demo log
 
+## 16 December 2026
+Android generates three verified comprehension questions with choices from a captured passage.
+Without google-services.json the app stays local-only and uses ML Kit GenAI Prompt on supported phones.
+The capture sheet prefetches questions while open; Quiz now opens a preview tagged On-device.
+
 ## 14 December 2026
 The Chrome extension builds with Vite and TypeScript and loads unpacked from `extension/dist`.
 Selecting text and choosing Quiz me in Verso saves a local capture and shows a Sent to Verso toast.
