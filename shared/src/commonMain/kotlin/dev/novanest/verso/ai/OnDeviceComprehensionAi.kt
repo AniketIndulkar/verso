@@ -53,7 +53,33 @@ abstract class OnDeviceComprehensionAi : ComprehensionAi {
         passage: String,
         question: Question,
         answer: String,
-    ): AiResult<Grade> = AiResult.Err("Grading lands in a later build")
+    ): AiResult<Grade> {
+        return when (val current = modelStatus()) {
+            AiStatus.Available -> VerifiedGradeGenerator.grade(
+                passage = passage,
+                question = question,
+                answer = answer,
+                source = AiSource.ON_DEVICE,
+                generateRaw = ::generateRaw,
+            )
+            AiStatus.Downloadable -> AiResult.Err(
+                "On-device model can be downloaded on this phone",
+                current,
+            )
+            AiStatus.Downloading -> AiResult.Err(
+                "On-device model is still downloading",
+                current,
+            )
+            AiStatus.Unsupported -> AiResult.Err(
+                "Needs a supported phone or cloud opt-in",
+                current,
+            )
+            AiStatus.CloudOptInRequired -> AiResult.Err(
+                "Cloud opt-in required for quizzes on this device",
+                current,
+            )
+        }
+    }
 
     override suspend fun extractAnswers(
         questions: List<Question>,
