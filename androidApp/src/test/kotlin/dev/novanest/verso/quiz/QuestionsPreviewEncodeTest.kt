@@ -23,7 +23,7 @@ class QuestionsPreviewEncodeTest {
                 ),
             ),
         )
-        val encoded = QuestionsPreviewActivity.encode(original)
+        val encoded = QuizActivity.encode(original)
         val decoded = QuestionSetJson.decode(encoded)
         assertEquals(original, decoded)
     }
