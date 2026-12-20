@@ -21,6 +21,7 @@ dependencies {
     implementation(libs.firebase.ai.ondevice)
     implementation(libs.firebase.appcheck.debug)
     implementation(libs.mlkit.genai.prompt)
+    implementation(libs.mlkit.genai.speech)
     testImplementation(kotlin("test-junit"))
     testImplementation("junit:junit:4.13.2")
 }

@@ -1,5 +1,10 @@
 # Demo log
 
+## 17 December 2026
+The quiz screen takes voice answers (on-device speech), editable transcripts, tap-to-choose, and I don't know.
+Answers are graded 0–3 with GradeRules and a verbatim evidence quote; Result shows hit and missed points.
+Choice and don't-know answers never call the model; On-device or Cloud chips stay on the question and result.
+
 ## 16 December 2026
 Android generates three verified comprehension questions with choices from a captured passage.
 Without google-services.json the app stays local-only and uses ML Kit GenAI Prompt on supported phones.

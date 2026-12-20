@@ -15,7 +15,7 @@ import dev.novanest.verso.VersoApp
 import dev.novanest.verso.ai.AiResult
 import dev.novanest.verso.domain.SourceType
 import dev.novanest.verso.domain.TextMetrics
-import dev.novanest.verso.quiz.QuestionsPreviewActivity
+import dev.novanest.verso.quiz.QuizActivity
 import dev.novanest.verso.ui.CaptureSheetContent
 import dev.novanest.verso.ui.CaptureSheetState
 import dev.novanest.verso.ui.PrefetchState
@@ -69,14 +69,18 @@ class CaptureSheetActivity : ComponentActivity() {
                                     sectionIdx = sectionIdx,
                                 )
                                 startActivity(
-                                    Intent(this@CaptureSheetActivity, QuestionsPreviewActivity::class.java)
+                                    Intent(this@CaptureSheetActivity, QuizActivity::class.java)
                                         .putExtra(
-                                            QuestionsPreviewActivity.EXTRA_QUESTIONS_JSON,
-                                            QuestionsPreviewActivity.encode(ready.questions),
+                                            QuizActivity.EXTRA_QUESTIONS_JSON,
+                                            QuizActivity.encode(ready.questions),
                                         )
                                         .putExtra(
-                                            QuestionsPreviewActivity.EXTRA_SOURCE,
+                                            QuizActivity.EXTRA_SOURCE,
                                             ready.source.name,
+                                        )
+                                        .putExtra(
+                                            QuizActivity.EXTRA_PASSAGE,
+                                            excerpt,
                                         ),
                                 )
                                 finish()
