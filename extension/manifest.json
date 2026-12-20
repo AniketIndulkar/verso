@@ -10,6 +10,12 @@
     "sidePanel",
     "scripting"
   ],
+  "host_permissions": [
+    "https://*.googleapis.com/*",
+    "https://*.firebaseio.com/*",
+    "https://*.firebaseapp.com/*",
+    "https://*.cloudfunctions.net/*"
+  ],
   "background": {
     "service_worker": "background.js",
     "type": "module"

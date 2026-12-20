@@ -10,10 +10,15 @@
     <main class="shell">
       <header class="brand">
         <h1>Verso</h1>
-        <p>Capture a selection and save it locally.</p>
+        <p id="brand-copy">Capture a selection and save it locally.</p>
       </header>
       <button id="quiz-btn" type="button">Quiz me on selection</button>
       <button id="inbox-btn" type="button" class="secondary">Open captures</button>
+      <section id="pair-panel" class="pair" hidden>
+        <label for="pair-code">Pair with phone</label>
+        <input id="pair-code" inputmode="numeric" maxlength="6" placeholder="6-digit code" />
+        <button id="pair-btn" type="button" class="secondary">Pair</button>
+      </section>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </main>
     <script type="module" src="./popup.ts"></script>

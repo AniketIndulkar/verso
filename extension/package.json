@@ -9,6 +9,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "firebase": "13.5.1"
+  },
   "devDependencies": {
     "@types/chrome": "^0.0.287",
     "@types/node": "^26.6.12",

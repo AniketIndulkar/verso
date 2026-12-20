@@ -15,6 +15,9 @@ interface CaptureDao {
     @Query("SELECT * FROM captures WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): CaptureEntity?
 
+    @Query("SELECT * FROM captures ORDER BY createdAt DESC")
+    suspend fun getAll(): List<CaptureEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(capture: CaptureEntity)
 

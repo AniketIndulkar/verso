@@ -1,3 +1,5 @@
+import { currentPairedUid, pushCaptureIfPaired, pushUnsyncedCaptures, redeemPairingCode } from "../shared/cloud.js";
+import { hasFirebaseConfig } from "../shared/firebaseConfig.js";
 import { quizSelection } from "../shared/quiz.js";
 import { readActiveTabSelection } from "../shared/selection.js";
 
@@ -14,12 +16,26 @@ chrome.runtime.onInstalled.addListener(() => {
   void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
 });
 
+async function captureSelection(args: {
+  text: string;
+  url?: string | null;
+  title?: string | null;
+  tabId?: number;
+}) {
+  const paired = Boolean(await currentPairedUid().catch(() => null));
+  const result = await quizSelection({ ...args, paired });
+  if (result.ok && paired) {
+    void pushCaptureIfPaired(result.capture);
+  }
+  return result;
+}
+
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== MENU_ID) {
     return;
   }
   const text = info.selectionText ?? "";
-  await quizSelection({
+  await captureSelection({
     text,
     url: tab?.url ?? info.pageUrl ?? null,
     title: tab?.title ?? null,
@@ -35,7 +51,7 @@ chrome.commands.onCommand.addListener(async (command) => {
   if (!selection) {
     return;
   }
-  await quizSelection({
+  await captureSelection({
     text: selection.text,
     url: selection.url,
     title: selection.title,
@@ -63,13 +79,46 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         });
         return;
       }
-      const result = await quizSelection({
+      const result = await captureSelection({
         text: selection.text,
         url: selection.url,
         title: selection.title,
         tabId: selection.tabId,
       });
       sendResponse(result);
+    })();
+    return true;
+  }
+  if (type === "pairing-status") {
+    void (async () => {
+      const configured = hasFirebaseConfig();
+      const uid = configured ? await currentPairedUid().catch(() => null) : null;
+      sendResponse({ configured, paired: Boolean(uid), uid });
+    })();
+    return true;
+  }
+  if (type === "pair-with-code") {
+    void (async () => {
+      try {
+        const code = String((message as { code?: string }).code ?? "");
+        const result = await redeemPairingCode(code);
+        sendResponse({ ok: true, uid: result.uid });
+      } catch (error) {
+        const messageText = error instanceof Error ? error.message : "Could not pair.";
+        sendResponse({ ok: false, message: messageText });
+      }
+    })();
+    return true;
+  }
+  if (type === "sync-captures") {
+    void (async () => {
+      try {
+        await pushUnsyncedCaptures();
+        sendResponse({ ok: true });
+      } catch (error) {
+        const messageText = error instanceof Error ? error.message : "Could not sync.";
+        sendResponse({ ok: false, message: messageText });
+      }
     })();
     return true;
   }

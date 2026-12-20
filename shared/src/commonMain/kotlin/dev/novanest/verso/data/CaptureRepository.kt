@@ -20,8 +20,33 @@ class CaptureRepository(
 
     suspend fun getCapture(id: String): Capture? = dao.getById(id)?.toDomain()
 
+    suspend fun listAll(): List<Capture> = dao.getAll().map { it.toDomain() }
+
     suspend fun passagesFor(captureId: String): List<Passage> =
         dao.passagesForCapture(captureId).map { it.toDomain() }
+
+    suspend fun markSyncState(id: String, syncState: SyncState) {
+        val current = dao.getById(id) ?: return
+        dao.upsert(current.copy(syncState = syncState.name))
+    }
+
+    suspend fun applyRemoteCapture(remote: Capture) {
+        val synced = remote.copy(syncState = SyncState.SYNCED)
+        val existingPassages = dao.passagesForCapture(remote.id)
+        if (existingPassages.isEmpty()) {
+            val excerpt = remote.text
+            val passage = Passage(
+                id = newId(),
+                captureId = remote.id,
+                text = excerpt,
+                sectionIdx = null,
+                wordCount = TextMetrics.wordCount(excerpt),
+            )
+            dao.upsertCaptureWithPassage(synced.toEntity(), passage.toEntity())
+        } else {
+            dao.upsert(synced.toEntity())
+        }
+    }
 
     suspend fun saveCapture(
         text: String,

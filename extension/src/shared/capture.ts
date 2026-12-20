@@ -32,6 +32,7 @@ export interface CaptureInput {
   url?: string | null;
   title?: string | null;
   createdAt?: number;
+  paired?: boolean;
 }
 
 export function createCaptureId(): string {
@@ -57,7 +58,7 @@ export function createExtensionCapture(input: CaptureInput): Capture {
     state: "NEW",
     createdAt: now,
     updatedAt: now,
-    syncState: "LOCAL_ONLY",
+    syncState: input.paired ? "PENDING" : "LOCAL_ONLY",
   };
 }
 
