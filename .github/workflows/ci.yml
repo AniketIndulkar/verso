@@ -56,6 +56,26 @@ jobs:
           done
           test "$found" -eq 1
 
+  firestore-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Functions unit tests
+        working-directory: functions
+        run: npm ci && npm test && npm run build
+      - name: Firestore rules and pairing emulator tests
+        working-directory: functions
+        run: npx firebase emulators:exec --only auth,firestore,functions --project demo-verso "npm run test:emulator"
+
   android:
     runs-on: ubuntu-latest
     env:

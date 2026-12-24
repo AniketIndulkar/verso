@@ -12,7 +12,7 @@ Chrome extension (Manifest V3). Without `extension/.env` it stores captures on t
 | `sidePanel` | Lists saved captures and their sync state. |
 | `scripting` | Reads the page selection and shows the **Sent to Verso** toast on the active tab. Used only with `activeTab` on user gesture. |
 
-There are no host permissions. Restricted pages such as `chrome://` cannot be captured.
+When Firebase config is present, host permissions cover that project's Auth, Functions, and Firestore endpoints. Restricted pages such as `chrome://` cannot be captured.
 
 ## Build
 
@@ -26,4 +26,6 @@ Load unpacked from `extension/dist` in `chrome://extensions` (Developer mode).
 
 Keyboard shortcut default: `Alt+Shift+V` (change under `chrome://extensions/shortcuts`).
 
-Copy `.env.example` to `.env` only when you add Firebase pairing later. `.env` is gitignored.
+Without `.env`, the extension stays local-only and hides pairing. Copy `.env.example` to `.env` and fill in your Firebase web config to pair with the phone. `.env` is gitignored. Pairing needs deployed `createPairingCode` and `redeemPairingCode` functions.
+
+Chrome MV3 service workers must import Auth from `firebase/auth/web-extension`. App Check for extensions is optional: set `VITE_APPCHECK_RECAPTCHA_SITE_KEY` when you have a site key. If the extension cannot attest, document that gap for your project and keep pairing rate limits on the callable.

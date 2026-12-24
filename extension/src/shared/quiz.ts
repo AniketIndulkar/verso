@@ -7,6 +7,7 @@ export interface QuizSelectionArgs {
   url?: string | null;
   title?: string | null;
   tabId?: number;
+  paired?: boolean;
 }
 
 export interface QuizSelectionResult {
@@ -41,6 +42,7 @@ export async function quizSelection(
       text,
       url: args.url ?? null,
       title: args.title ?? null,
+      paired: Boolean(args.paired),
     });
     const { elapsedMs } = await saveCapture(capture);
     if (typeof args.tabId === "number") {

@@ -3,6 +3,18 @@ import { listCaptures, CAPTURES_STORAGE_KEY } from "../shared/storage.js";
 
 const listEl = document.getElementById("list") as HTMLUListElement;
 const emptyEl = document.getElementById("empty") as HTMLParagraphElement;
+const syncCopy = document.getElementById("sync-copy") as HTMLParagraphElement;
+
+chrome.runtime.sendMessage({ type: "pairing-status" }, (response) => {
+  if (!response) return;
+  if (!response.configured) {
+    syncCopy.textContent = "Local captures. Add Firebase config to pair with a phone.";
+    return;
+  }
+  syncCopy.textContent = response.paired
+    ? "Paired captures sync to Verso on your phone."
+    : "Unpaired. Open the popup and enter the code from the phone.";
+});
 
 function formatWhen(ms: number): string {
   try {

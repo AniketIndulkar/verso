@@ -1,5 +1,10 @@
 # Demo log
 
+## 20 December 2026
+The phone shows a 6-digit pairing code; the Chrome extension redeems it and signs in.
+A highlight saved in the extension writes to the paired account and lands in the phone Inbox.
+Without Firebase config both apps stay local-only, and security rules keep one user out of another user's captures.
+
 ## 17 December 2026
 The quiz screen takes voice answers (on-device speech), editable transcripts, tap-to-choose, and I don't know.
 Answers are graded 0–3 with GradeRules and a verbatim evidence quote; Result shows hit and missed points.

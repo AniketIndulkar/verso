@@ -10,8 +10,17 @@ import dev.novanest.verso.ui.VersoTheme
 fun App(
     repository: CaptureRepository,
     modifier: Modifier = Modifier,
+    firebaseConfigured: Boolean = false,
+    paired: Boolean = false,
+    onPair: (() -> Unit)? = null,
 ) {
     VersoTheme {
-        InboxScreen(repository = repository, modifier = modifier)
+        InboxScreen(
+            repository = repository,
+            modifier = modifier,
+            firebaseConfigured = firebaseConfigured,
+            paired = paired,
+            onPair = onPair,
+        )
     }
 }

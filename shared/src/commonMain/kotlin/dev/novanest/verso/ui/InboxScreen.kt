@@ -3,6 +3,7 @@ package dev.novanest.verso.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,9 +13,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -26,16 +29,44 @@ import dev.novanest.verso.domain.TextMetrics
 fun InboxScreen(
     repository: CaptureRepository,
     modifier: Modifier = Modifier,
+    firebaseConfigured: Boolean = false,
+    paired: Boolean = false,
+    onPair: (() -> Unit)? = null,
 ) {
     val captures by repository.observeCaptures().collectAsState(initial = emptyList())
     Surface(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text("Verso", style = MaterialTheme.typography.headlineLarge)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Verso", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+                if (firebaseConfigured && onPair != null) {
+                    TextButton(onClick = onPair) {
+                        Text(if (paired) "Paired" else "Pair")
+                    }
+                }
+            }
             Text(
                 "Inbox",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
             )
+            if (!firebaseConfigured) {
+                Text(
+                    "Local-only: pairing and tutor need your own Firebase project.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+            } else if (!paired) {
+                Text(
+                    "Pair a browser to receive highlights from the Chrome extension.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
+            }
             if (captures.isEmpty()) {
                 Text(
                     "Saved captures will show up here. Select text in another app and choose Quiz me, or share text into Verso.",

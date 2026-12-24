@@ -68,6 +68,7 @@ class CaptureSheetActivity : ComponentActivity() {
                                     passageText = excerpt,
                                     sectionIdx = sectionIdx,
                                 )
+                                VersoApp.instance.requestCaptureSync()
                                 startActivity(
                                     Intent(this@CaptureSheetActivity, QuizActivity::class.java)
                                         .putExtra(
@@ -107,6 +108,7 @@ class CaptureSheetActivity : ComponentActivity() {
                                     passageText = excerpt,
                                     sectionIdx = sectionIdx,
                                 )
+                                VersoApp.instance.requestCaptureSync()
                                 Toast.makeText(
                                     this@CaptureSheetActivity,
                                     "Saved to Inbox",
