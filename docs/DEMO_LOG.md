@@ -1,5 +1,10 @@
 # Demo log
 
+## 24 December 2026
+After a quiz with any score under 3, Call tutor asks for cloud consent, then opens a 5-minute voice call.
+The tutor uses Gemini Live (`gemini-4-live`, with `gemini-3.8-live` fallback), a grounded base prompt, barge-in, and a live transcript.
+Without `google-services.json` the app stays local-only; audio is never stored.
+
 ## 20 December 2026
 The phone shows a 6-digit pairing code; the Chrome extension redeems it and signs in.
 A highlight saved in the extension writes to the paired account and lands in the phone Inbox.

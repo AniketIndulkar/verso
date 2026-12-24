@@ -59,6 +59,8 @@ fun QuizScreen(
     onAutoListen: () -> Unit,
     onCallTutor: (() -> Unit)? = null,
     firebaseConfigured: Boolean = false,
+    consentRemembered: Boolean = false,
+    onRememberConsent: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (state.finished) {
@@ -68,6 +70,8 @@ fun QuizScreen(
             onDone = onClose,
             onCallTutor = onCallTutor,
             firebaseConfigured = firebaseConfigured,
+            consentRemembered = consentRemembered,
+            onRememberConsent = onRememberConsent,
             modifier = modifier,
         )
         return
