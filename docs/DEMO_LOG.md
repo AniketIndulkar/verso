@@ -1,5 +1,10 @@
 # Demo log
 
+## 27 December 2026
+After a weak quiz result or from the capture sheet, Call tutor opens a grounded EXPLAIN_MISSED or EXPLAIN_PARAGRAPH call.
+The call runs in a microphone foreground service with an ongoing notification and End, a 15-minute daily cap, and auto-end after 30 seconds of silence.
+Usage is stored locally and, when signed in, mirrored through a callable; clients still cannot write usage docs.
+
 ## 24 December 2026
 After a quiz with any score under 3, Call tutor asks for cloud consent, then opens a 5-minute voice call.
 The tutor uses Gemini Live (`gemini-4-live`, with `gemini-3.8-live` fallback), a grounded base prompt, barge-in, and a live transcript.

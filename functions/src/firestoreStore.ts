@@ -1,5 +1,6 @@
 import { getFirestore } from "firebase-admin/firestore";
 import type { AttemptWindow, PairingRecord, PairingStore } from "./pairing.js";
+import { clampTutorSeconds, type UsageStore } from "./usage.js";
 
 export class FirestorePairingStore implements PairingStore {
   constructor(private readonly db = getFirestore()) {}
@@ -58,5 +59,20 @@ export class FirestorePairingStore implements PairingStore {
 
   async setAttempts(key: string, value: AttemptWindow): Promise<void> {
     await this.db.collection("pairingAttempts").doc(key).set(value);
+  }
+}
+
+export class FirestoreUsageStore implements UsageStore {
+  constructor(private readonly db = getFirestore()) {}
+
+  async addTutorSeconds(uid: string, date: string, addSeconds: number): Promise<number> {
+    const ref = this.db.collection("users").doc(uid).collection("usage").doc(date);
+    return this.db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const current = Number(snap.data()?.tutorSeconds ?? 0);
+      const next = clampTutorSeconds(current, addSeconds);
+      tx.set(ref, { tutorSeconds: next, updatedAt: Date.now() }, { merge: true });
+      return next;
+    });
   }
 }

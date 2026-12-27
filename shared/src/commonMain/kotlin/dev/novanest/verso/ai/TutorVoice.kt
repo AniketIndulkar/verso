@@ -73,4 +73,7 @@ object TutorCallLimits {
     const val LIVE_MODEL_PRIMARY = "gemini-4-live"
     const val LIVE_MODEL_FALLBACK = "gemini-3.8-live"
     const val VOICE_NAME = "Charon"
+    const val DAILY_CAP_SECONDS = 900
+    const val DAILY_CAP_MAX_SECONDS = 1800
+    const val SILENCE_AUTO_END_SECONDS = 30
 }

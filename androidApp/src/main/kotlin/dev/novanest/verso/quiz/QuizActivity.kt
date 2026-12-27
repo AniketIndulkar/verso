@@ -3,8 +3,6 @@ package dev.novanest.verso.quiz
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.content.Intent
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,12 +14,11 @@ import dev.novanest.verso.VersoApp
 import dev.novanest.verso.ai.QuestionSetJson
 import dev.novanest.verso.domain.AiSource
 import dev.novanest.verso.domain.QuestionSet
-import dev.novanest.verso.ai.TutorCallJson
-import dev.novanest.verso.ai.TutorContext
-import dev.novanest.verso.ai.TutorQuizItem
+import dev.novanest.verso.ai.TutorContextBuilder
 import dev.novanest.verso.domain.TutorMode
-import dev.novanest.verso.tutor.TutorCallActivity
+import dev.novanest.verso.tutor.TutorCallLauncher
 import dev.novanest.verso.tutor.TutorConsentStore
+import kotlinx.coroutines.launch
 import dev.novanest.verso.ui.ListenPhase
 import dev.novanest.verso.ui.QuizController
 import dev.novanest.verso.ui.QuizScreen
@@ -96,46 +93,28 @@ class QuizActivity : ComponentActivity() {
                         ensureMicThen { controller.startListening() }
                     },
                     onCallTutor = {
-                        if (!VersoApp.instance.firebaseConfigured) {
-                            Toast.makeText(
-                                this,
-                                "Local-only: tutor needs your own Firebase project",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        } else {
-                            val graded = controller.state.graded
-                            val quiz = graded.map { item ->
-                                val answerText = when {
-                                    item.answer.dontKnow -> "I don't know"
-                                    item.answer.choiceIndex != null -> {
-                                        val index = item.answer.choiceIndex ?: -1
-                                        item.question.choices.getOrNull(index).orEmpty()
-                                    }
-                                    else -> item.answer.text.orEmpty()
+                        val graded = controller.state.graded
+                        val quiz = graded.map { item ->
+                            val answerText = when {
+                                item.answer.dontKnow -> "I don't know"
+                                item.answer.choiceIndex != null -> {
+                                    val index = item.answer.choiceIndex ?: -1
+                                    item.question.choices.getOrNull(index).orEmpty()
                                 }
-                                TutorQuizItem(
-                                    id = item.question.id,
-                                    type = item.question.type.name.lowercase(),
-                                    question = item.question.question,
-                                    keyPoints = item.question.keyPoints,
-                                    answer = answerText,
-                                    score = item.grade.score,
-                                    missed = item.grade.missed,
-                                    hit = item.grade.hit,
-                                )
+                                else -> item.answer.text.orEmpty()
                             }
-                            val payload = TutorCallJson.encode(
-                                TutorContext(
-                                    title = passage.take(48).ifBlank { "Captured passage" },
+                            TutorContextBuilder.quizItem(item.question, answerText, item.grade)
+                        }
+                        scope.launch {
+                            TutorCallLauncher.start(
+                                this@QuizActivity,
+                                TutorContextBuilder.explainMissed(
+                                    title = TutorContextBuilder.titleFrom(passage),
                                     passage = passage,
                                     quiz = quiz,
                                     missedPoints = graded.flatMap { it.grade.missed }.distinct(),
                                 ),
                                 TutorMode.EXPLAIN_MISSED,
-                            )
-                            startActivity(
-                                Intent(this, TutorCallActivity::class.java)
-                                    .putExtra(TutorCallActivity.EXTRA_PAYLOAD, payload),
                             )
                         }
                     },

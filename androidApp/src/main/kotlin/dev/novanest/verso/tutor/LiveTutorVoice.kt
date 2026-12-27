@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import androidx.core.content.ContextCompat
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
@@ -22,9 +24,11 @@ import com.google.firebase.ai.type.liveGenerationConfig
 import com.google.firebase.ai.type.realtimeInputConfig
 import dev.novanest.verso.ai.FailedTutorSession
 import dev.novanest.verso.ai.TranscriptMerger
+import dev.novanest.verso.ai.SilenceWatch
 import dev.novanest.verso.ai.TutorAvailability
 import dev.novanest.verso.ai.TutorCallLimits
 import dev.novanest.verso.ai.TutorContext
+import dev.novanest.verso.ai.TutorDailyCap
 import dev.novanest.verso.ai.TutorEvent
 import dev.novanest.verso.ai.TutorPrompt
 import dev.novanest.verso.ai.TutorSession
@@ -67,7 +71,15 @@ class LiveTutorVoice(
         if (!hasNetwork(appContext)) {
             return FailedTutorSession("Tutor calls need a network connection")
         }
-        val session = LiveTutorSession(appContext, ctx, mode, capSeconds.coerceIn(1, TutorCallLimits.HARD_MAX_CAP_SECONDS))
+        val used = TutorDailyUsageStore.usedSeconds(appContext)
+        val remainingCap = TutorDailyCap.callCapSeconds(
+            usedSeconds = used,
+            requestedCapSeconds = capSeconds,
+        )
+        if (remainingCap <= 0) {
+            return FailedTutorSession("Daily tutor time is used up")
+        }
+        val session = LiveTutorSession(appContext, ctx, mode, remainingCap)
         session.begin()
         return session
     }
@@ -84,6 +96,8 @@ class LiveTutorVoice(
         if (!micGranted) return TutorAvailability.NeedsMic
         if (!hasNetwork(appContext)) return TutorAvailability.Offline
         if (!TutorConsentStore.isRemembered(appContext)) return TutorAvailability.NeedsConsent
+        val used = TutorDailyUsageStore.usedLocal(appContext)
+        if (!TutorDailyCap.canStart(used)) return TutorAvailability.DailyCapReached
         return TutorAvailability.Ready
     }
 }
@@ -103,12 +117,15 @@ private class LiveTutorSession(
     private var liveSession: LiveSession? = null
     private var conversationJob: Job? = null
     private var timerJob: Job? = null
+    private var silenceJob: Job? = null
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var transcript: List<TutorTranscriptTurn> = emptyList()
     private var muted = false
     private var speakerOn = true
     private var ended = false
     private var wrapUpSent = false
     private var lastTutorAt = 0L
+    private val silenceWatch = SilenceWatch()
     private val audioManager = context.getSystemService(AudioManager::class.java)
 
     fun begin() {
@@ -119,7 +136,10 @@ private class LiveTutorSession(
                 val session = connectWithFallback()
                 liveSession = session
                 eventsFlow.tryEmit(TutorEvent.Connected)
+                silenceWatch.markActivity(System.currentTimeMillis())
                 startTimer()
+                startSilenceWatch()
+                watchNetwork()
                 val conversation = liveAudioConversationConfig {
                     enableInterruptions = true
                     transcriptHandler = { input, output ->
@@ -212,17 +232,49 @@ private class LiveTutorSession(
         }
     }
 
+    private fun startSilenceWatch() {
+        silenceJob = scope.launch {
+            while (isActive && !ended) {
+                delay(1_000)
+                if (silenceWatch.expired(System.currentTimeMillis())) {
+                    finish("silence")
+                    break
+                }
+            }
+        }
+    }
+
+    private fun watchNetwork() {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onLost(network: Network) {
+                if (!hasNetwork(context)) {
+                    scope.launch { finish("network_loss") }
+                }
+            }
+        }
+        networkCallback = callback
+        manager.registerNetworkCallback(
+            NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build(),
+            callback,
+        )
+    }
+
     private suspend fun onTranscript(input: String?, output: String?) {
         mutex.withLock {
             if (!output.isNullOrBlank()) {
                 transcript = TranscriptMerger.apply(transcript, "tutor", output)
                 lastTutorAt = System.currentTimeMillis()
+                silenceWatch.markActivity(lastTutorAt)
             }
             if (!input.isNullOrBlank()) {
                 if (lastTutorAt > 0L && System.currentTimeMillis() - lastTutorAt < 4_000) {
                     eventsFlow.tryEmit(TutorEvent.Interrupted)
                 }
                 transcript = TranscriptMerger.apply(transcript, "learner", input)
+                silenceWatch.markActivity(System.currentTimeMillis())
             }
             eventsFlow.tryEmit(TutorEvent.Transcript(transcript))
         }
@@ -234,7 +286,15 @@ private class LiveTutorSession(
             ended = true
         }
         timerJob?.cancel()
+        silenceJob?.cancel()
         conversationJob?.cancel()
+        networkCallback?.let { callback ->
+            runCatching {
+                context.getSystemService(ConnectivityManager::class.java)
+                    ?.unregisterNetworkCallback(callback)
+            }
+        }
+        networkCallback = null
         runCatching { liveSession?.stopAudioConversation() }
         runCatching { liveSession?.close() }
         audioManager.isMicrophoneMute = false
