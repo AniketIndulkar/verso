@@ -22,6 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +49,8 @@ fun ResultScreen(
     onDone: () -> Unit,
     onCallTutor: (() -> Unit)? = null,
     firebaseConfigured: Boolean = false,
+    consentRemembered: Boolean = false,
+    onRememberConsent: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -71,6 +77,7 @@ fun ResultScreen(
         ?.grade
         ?.evidenceQuote
         ?: graded.lastOrNull()?.grade?.evidenceQuote.orEmpty()
+    var showConsent by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
@@ -224,7 +231,15 @@ fun ResultScreen(
         ) {
             if (weak && onCallTutor != null) {
                 TextButton(
-                    onClick = onCallTutor,
+                    onClick = {
+                        if (!firebaseConfigured) {
+                            onCallTutor()
+                        } else if (consentRemembered) {
+                            onCallTutor()
+                        } else {
+                            showConsent = true
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
@@ -256,6 +271,17 @@ fun ResultScreen(
                     textDecoration = TextDecoration.Underline,
                 )
             }
+        }
+
+        if (showConsent && onCallTutor != null) {
+            CallConsentDialog(
+                onStart = { rememberChoice ->
+                    if (rememberChoice) onRememberConsent()
+                    showConsent = false
+                    onCallTutor()
+                },
+                onDismiss = { showConsent = false },
+            )
         }
     }
 }
