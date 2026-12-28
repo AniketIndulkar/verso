@@ -1,6 +1,7 @@
 import { getFirestore } from "firebase-admin/firestore";
 import type { AttemptWindow, PairingRecord, PairingStore } from "./pairing.js";
 import { clampTutorSeconds, type UsageStore } from "./usage.js";
+import type { WaitlistEntry, WaitlistStore } from "./waitlist.js";
 
 export class FirestorePairingStore implements PairingStore {
   constructor(private readonly db = getFirestore()) {}
@@ -73,6 +74,20 @@ export class FirestoreUsageStore implements UsageStore {
       const next = clampTutorSeconds(current, addSeconds);
       tx.set(ref, { tutorSeconds: next, updatedAt: Date.now() }, { merge: true });
       return next;
+    });
+  }
+}
+
+export class FirestoreWaitlistStore implements WaitlistStore {
+  constructor(private readonly db = getFirestore()) {}
+
+  async putIfAbsent(id: string, entry: WaitlistEntry): Promise<boolean> {
+    const ref = this.db.collection("waitlist").doc(id);
+    return this.db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (snap.exists) return false;
+      tx.set(ref, entry);
+      return true;
     });
   }
 }

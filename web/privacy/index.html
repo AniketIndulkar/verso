@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Verso privacy policy: local-first by default, with named opt-in cloud features." />
+    <title>Privacy — Verso</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#policy">Skip to policy</a>
+    <header>
+      <a class="brand" href="/">Verso</a>
+      <nav aria-label="Site">
+        <a href="/">Home</a>
+      </nav>
+    </header>
+    <main id="policy" class="prose">
+      <h1>Privacy</h1>
+      <p>
+        This is a template. Someone who runs their own copy is responsible for the data in that
+        copy.
+      </p>
+      <ul>
+        <li>
+          <strong>Default:</strong> nothing leaves the device. Capture, OCR, speech recognition,
+          questions, and grading run on-device where the device supports it.
+        </li>
+        <li>
+          <strong>Opt-in 1, Sync</strong> (pairing or sign-in): captured text, questions, answers,
+          grades, and cards are stored in Firestore under your account. Not end-to-end encrypted.
+          Delete any time.
+        </li>
+        <li>
+          <strong>Opt-in 2, Cloud fallback for quizzes:</strong> the passage and answers are sent to
+          Gemini via Firebase AI Logic when the device cannot run the model.
+        </li>
+        <li>
+          <strong>Opt-in 3, Tutor calls:</strong> voice and the passage are streamed to the Gemini
+          Live API. Audio is not stored by the app. The transcript stays on the device.
+        </li>
+        <li><strong>Waitlist:</strong> email only.</li>
+        <li>No ads and no analytics SDKs in v1.</li>
+      </ul>
+    </main>
+    <footer>
+      <p><a href="/">Back to Verso</a></p>
+    </footer>
+  </body>
+</html>

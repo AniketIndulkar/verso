@@ -102,6 +102,14 @@ describe("firestore rules", () => {
     await assert.rejects(() => setDoc(doc(dbA, "config", "flags"), { killSwitch: true }));
   });
 
+  it("denies client access to waitlist docs", async () => {
+    const dbA = getFirestore(userA.app);
+    await assert.rejects(() => getDoc(doc(dbA, "waitlist", "abc")));
+    await assert.rejects(() =>
+      setDoc(doc(dbA, "waitlist", "abc"), { email: "reader@example.com", platform: "web" }),
+    );
+  });
+
   it("denies client writes to usage docs", async () => {
     const dbA = getFirestore(userA.app);
     await assert.rejects(() =>

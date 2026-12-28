@@ -42,7 +42,7 @@ A fresh clone builds with no Firebase files. Sync and tutor calls stay unavailab
 | `androidApp` | Android app, `dev.novanest.verso`, minSdk 26 |
 | `iosApp` | Xcode project hosting the shared Compose framework |
 | `extension` | Chrome extension |
-| `web` | Docs site |
+| `web` | Landing page, waitlist, and privacy policy |
 | `functions` | Cloud Functions |
 | `contracts` | JSON Schemas, fixtures, generated TypeScript |
 | `config` | Example caps and flags |
