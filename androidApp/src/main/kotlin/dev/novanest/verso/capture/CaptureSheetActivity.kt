@@ -13,9 +13,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import dev.novanest.verso.VersoApp
 import dev.novanest.verso.ai.AiResult
+import dev.novanest.verso.ai.TutorContextBuilder
 import dev.novanest.verso.domain.SourceType
 import dev.novanest.verso.domain.TextMetrics
+import dev.novanest.verso.domain.TutorMode
 import dev.novanest.verso.quiz.QuizActivity
+import dev.novanest.verso.tutor.TutorCallLauncher
+import dev.novanest.verso.tutor.TutorConsentStore
 import dev.novanest.verso.ui.CaptureSheetContent
 import dev.novanest.verso.ui.CaptureSheetState
 import dev.novanest.verso.ui.PrefetchState
@@ -52,7 +56,26 @@ class CaptureSheetActivity : ComponentActivity() {
                     saving = saving,
                     prefetch = prefetch,
                     firebaseConfigured = VersoApp.instance.firebaseConfigured,
+                    consentRemembered = TutorConsentStore.isRemembered(this@CaptureSheetActivity),
+                    onRememberConsent = { TutorConsentStore.remember(this@CaptureSheetActivity) },
                     onDismiss = { finish() },
+                    onCallTutor = { excerpt, _ ->
+                        if (saving) return@CaptureSheetContent
+                        scope.launch {
+                            val started = TutorCallLauncher.start(
+                                this@CaptureSheetActivity,
+                                TutorContextBuilder.explainParagraph(
+                                    title = TutorContextBuilder.titleFrom(
+                                        excerpt,
+                                        sheet.title,
+                                    ),
+                                    paragraph = excerpt,
+                                ),
+                                TutorMode.EXPLAIN_PARAGRAPH,
+                            )
+                            if (started) finish()
+                        }
+                    },
                     onExcerptChanged = { excerpt -> schedulePrefetch(excerpt) },
                     onQuizNow = { excerpt, sectionIdx ->
                         val ready = prefetchState.value as? PrefetchState.Ready ?: return@CaptureSheetContent

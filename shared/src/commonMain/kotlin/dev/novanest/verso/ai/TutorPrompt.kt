@@ -4,8 +4,7 @@ import dev.novanest.verso.domain.TextMetrics
 import dev.novanest.verso.domain.TutorMode
 
 /**
- * Fills the base tutor-call system prompt. Richer mode-specific context
- * building lands in a later change.
+ * Fills the base tutor-call system prompt from a [TutorContext].
  */
 object TutorPrompt {
     const val TUTOR_NAME = "Verso"

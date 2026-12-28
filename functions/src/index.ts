@@ -3,8 +3,9 @@ import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { setGlobalOptions } from "firebase-functions/v2";
-import { FirestorePairingStore } from "./firestoreStore.js";
+import { FirestorePairingStore, FirestoreUsageStore } from "./firestoreStore.js";
 import { createPairingCode as allocatePairingCode, PairingError, redeemPairingCode as consumePairingCode } from "./pairing.js";
+import { recordTutorUsage as incrementTutorUsage, UsageError } from "./usage.js";
 
 initializeApp();
 
@@ -19,7 +20,7 @@ function clientKey(rawIp: string | undefined): string {
 }
 
 function toHttpsError(error: unknown): never {
-  if (error instanceof PairingError) {
+  if (error instanceof PairingError || error instanceof UsageError) {
     throw new HttpsError(error.code, error.message);
   }
   throw error;
@@ -56,6 +57,21 @@ export const redeemPairingCode = onCall(
         mintCustomToken: (uid) => getAuth().createCustomToken(uid),
       });
       return { customToken: result.customToken };
+    } catch (error) {
+      toHttpsError(error);
+    }
+  },
+);
+
+export const recordTutorUsage = onCall(
+  { enforceAppCheck },
+  async (request) => {
+    try {
+      return await incrementTutorUsage({
+        uid: request.auth?.uid,
+        data: request.data,
+        store: new FirestoreUsageStore(),
+      });
     } catch (error) {
       toHttpsError(error);
     }

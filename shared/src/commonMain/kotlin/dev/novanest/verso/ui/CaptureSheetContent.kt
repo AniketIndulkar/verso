@@ -51,9 +51,12 @@ fun CaptureSheetContent(
     onSaveForLater: (excerpt: String, sectionIdx: Int) -> Unit,
     onDismiss: () -> Unit,
     onQuizNow: (excerpt: String, sectionIdx: Int) -> Unit = { _, _ -> },
+    onCallTutor: (excerpt: String, sectionIdx: Int) -> Unit = { _, _ -> },
     onExcerptChanged: (excerpt: String) -> Unit = {},
     prefetch: PrefetchState = PrefetchState.Idle,
     firebaseConfigured: Boolean = false,
+    consentRemembered: Boolean = false,
+    onRememberConsent: () -> Unit = {},
     saving: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
@@ -64,6 +67,13 @@ fun CaptureSheetContent(
     val words = TextMetrics.wordCount(excerpt)
     val tooShort = words in 1 until TextMetrics.MIN_USEFUL_WORDS
     val quizReady = prefetch is PrefetchState.Ready && !tooShort
+    val callReady = firebaseConfigured &&
+        !state.loading &&
+        state.errorMessage == null &&
+        excerpt.isNotBlank() &&
+        !tooShort &&
+        !saving
+    var showConsent by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.fullText, sections.selectedIndex, state.loading, state.errorMessage) {
         if (!state.loading && state.errorMessage == null && excerpt.isNotBlank()) {
@@ -222,8 +232,14 @@ fun CaptureSheetContent(
                     Text(if (saving) "Saving…" else "Save for later")
                 }
                 OutlinedButton(
-                    onClick = {},
-                    enabled = false,
+                    onClick = {
+                        if (consentRemembered) {
+                            onCallTutor(excerpt, sections.selectedIndex)
+                        } else {
+                            showConsent = true
+                        }
+                    },
+                    enabled = callReady,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -241,7 +257,7 @@ fun CaptureSheetContent(
                 )
             } else {
                 Text(
-                    "Tutor calls need cloud consent in a later build.",
+                    "Calls send your voice and this passage to Google's Gemini API. Nothing is saved as audio.",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 10.dp),
@@ -256,6 +272,17 @@ fun CaptureSheetContent(
                 Text("Dismiss")
             }
         }
+    }
+
+    if (showConsent) {
+        CallConsentDialog(
+            onStart = { rememberChoice ->
+                if (rememberChoice) onRememberConsent()
+                showConsent = false
+                onCallTutor(excerpt, sections.selectedIndex)
+            },
+            onDismiss = { showConsent = false },
+        )
     }
 }
 
