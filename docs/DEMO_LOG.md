@@ -1,5 +1,10 @@
 # Demo log
 
+## 29 December 2026
+Share a screenshot or pick a photo and Verso reads the text on-device, then opens the capture sheet.
+The Quiz clipboard tile opens an activity that reads the clipboard only while that screen is focused.
+Document scan feeds the same OCR path, and passages over 700 words open on the strongest excerpt with Previous/Next.
+
 ## 28 December 2026
 The landing page explains Verso, links to the privacy policy, and offers a waitlist form.
 `joinWaitlist` stores an email once; clients cannot read or write waitlist docs.

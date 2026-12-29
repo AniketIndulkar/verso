@@ -49,7 +49,25 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/*" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
+
+        <activity
+            android:name=".capture.ClipboardCaptureActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="@string/quiz_clipboard"
+            android:theme="@style/Theme.Verso"
+            android:launchMode="singleTop" />
 
         <activity
             android:name=".quiz.QuizActivity"
@@ -77,6 +95,17 @@
             android:name=".tutor.TutorCallService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".capture.QuizClipboardTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quiz_clipboard"
+            android:label="@string/quiz_clipboard"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

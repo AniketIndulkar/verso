@@ -29,9 +29,11 @@ class PassagePickerTest {
                 TextMetrics.wordCount(section) <= TextMetrics.MAX_PASSAGE_WORDS,
                 "section had ${TextMetrics.wordCount(section)} words",
             )
+            assertTrue(section.isNotBlank())
         }
-        assertTrue(sections.hasNext)
-        val next = sections.next()
+        val fromStart = sections.withIndex(0)
+        assertTrue(fromStart.hasNext)
+        val next = fromStart.next()
         assertEquals(1, next.selectedIndex)
         assertTrue(next.hasPrevious)
     }
@@ -40,7 +42,7 @@ class PassagePickerTest {
     fun previousAndNextStayInRange() {
         val paragraph = (1..100).joinToString(" ") { "w$it" }
         val text = (1..10).joinToString("\n\n") { paragraph }
-        var sections = PassagePicker.pick(text)
+        var sections = PassagePicker.pick(text).withIndex(0)
         repeat(sections.total + 3) {
             sections = sections.next()
         }
@@ -49,6 +51,50 @@ class PassagePickerTest {
             sections = sections.previous()
         }
         assertEquals(0, sections.selectedIndex)
+    }
+
+    @Test
+    fun heuristicPicksCompleteProseOverWordFragments() {
+        val fragments = (1..750).joinToString(" ") { "frag$it" }
+        val prose = (1..12).joinToString(" ") { index ->
+            "This complete sentence explains idea $index with enough words to read as prose."
+        }
+        val text = "$fragments\n\n$prose"
+        assertTrue(TextMetrics.wordCount(text) > TextMetrics.MAX_PASSAGE_WORDS)
+
+        val picked = PassagePicker.pick(text)
+        assertTrue(picked.total > 1)
+        assertTrue(
+            picked.selected.contains("complete sentence"),
+            "expected prose section, got: ${picked.selected.take(80)}",
+        )
+        assertTrue(TextMetrics.wordCount(picked.selected) <= TextMetrics.MAX_PASSAGE_WORDS)
+        assertTrue(picked.selectedIndex > 0)
+        assertTrue(picked.hasPrevious)
+    }
+
+    @Test
+    fun preferredIndexOverridesHeuristic() {
+        val fragments = (1..750).joinToString(" ") { "frag$it" }
+        val prose = (1..12).joinToString(" ") { index ->
+            "This complete sentence explains idea $index with enough words to read as prose."
+        }
+        val picked = PassagePicker.pick("$fragments\n\n$prose", preferredIndex = 0)
+        assertEquals(0, picked.selectedIndex)
+        assertFalse(picked.selected.contains("complete sentence"))
+    }
+
+    @Test
+    fun excerptNeverExceedsSevenHundredWords() {
+        val text = (1..40).joinToString("\n\n") { para ->
+            (1..60).joinToString(" ") { "token${para}x$it" } + "."
+        }
+        val picked = PassagePicker.pick(text)
+        assertTrue(TextMetrics.wordCount(text) > TextMetrics.MAX_PASSAGE_WORDS)
+        picked.sections.forEach { section ->
+            assertTrue(TextMetrics.wordCount(section) <= TextMetrics.MAX_PASSAGE_WORDS)
+        }
+        assertTrue(TextMetrics.wordCount(picked.selected) <= TextMetrics.MAX_PASSAGE_WORDS)
     }
 }
 

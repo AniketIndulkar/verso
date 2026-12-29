@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +35,8 @@ fun InboxScreen(
     firebaseConfigured: Boolean = false,
     paired: Boolean = false,
     onPair: (() -> Unit)? = null,
+    onPickPhoto: (() -> Unit)? = null,
+    onScanDocument: (() -> Unit)? = null,
 ) {
     val captures by repository.observeCaptures().collectAsState(initial = emptyList())
     Surface(modifier = modifier.fillMaxSize()) {
@@ -67,9 +72,40 @@ fun InboxScreen(
                     modifier = Modifier.padding(bottom = 12.dp),
                 )
             }
+            if (onPickPhoto != null || onScanDocument != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (onPickPhoto != null) {
+                        OutlinedButton(
+                            onClick = onPickPhoto,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                        ) {
+                            Text("Pick photo")
+                        }
+                    }
+                    if (onScanDocument != null) {
+                        OutlinedButton(
+                            onClick = onScanDocument,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                        ) {
+                            Text("Scan document")
+                        }
+                    }
+                }
+            }
             if (captures.isEmpty()) {
                 Text(
-                    "Saved captures will show up here. Select text in another app and choose Quiz me, or share text into Verso.",
+                    "Saved captures will show up here. Select text in another app and choose Quiz me, share text or a screenshot into Verso, or pick a photo.",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 24.dp),
                 )
