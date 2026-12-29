@@ -13,6 +13,8 @@ fun App(
     firebaseConfigured: Boolean = false,
     paired: Boolean = false,
     onPair: (() -> Unit)? = null,
+    onPickPhoto: (() -> Unit)? = null,
+    onScanDocument: (() -> Unit)? = null,
 ) {
     VersoTheme {
         InboxScreen(
@@ -21,6 +23,8 @@ fun App(
             firebaseConfigured = firebaseConfigured,
             paired = paired,
             onPair = onPair,
+            onPickPhoto = onPickPhoto,
+            onScanDocument = onScanDocument,
         )
     }
 }

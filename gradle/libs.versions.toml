@@ -16,6 +16,8 @@ kotlinx-serialization = "1.9.0"
 ksp = "2.3.15"
 mlkit-genai-prompt = "1.0.0"
 mlkit-genai-speech = "1.0.0-beta1"
+mlkit-text-recognition = "16.0.1"
+mlkit-document-scanner = "16.0.0"
 okhttp = "4.12.0"
 jsoup = "1.18.3"
 room3 = "3.1.0-alpha04"
@@ -44,6 +46,8 @@ kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutine
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
 mlkit-genai-speech = { module = "com.google.mlkit:genai-speech-recognition", version.ref = "mlkit-genai-speech" }
+mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkit-text-recognition" }
+mlkit-document-scanner = { module = "com.google.android.gms:play-services-mlkit-document-scanner", version.ref = "mlkit-document-scanner" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 
 [plugins]

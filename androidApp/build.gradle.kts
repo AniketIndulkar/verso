@@ -26,6 +26,8 @@ dependencies {
     implementation(libs.firebase.functions)
     implementation(libs.mlkit.genai.prompt)
     implementation(libs.mlkit.genai.speech)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.document.scanner)
     testImplementation(kotlin("test-junit"))
     testImplementation("junit:junit:4.13.2")
 }

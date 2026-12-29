@@ -152,6 +152,22 @@ class CaptureSheetActivity : ComponentActivity() {
             }
         }
 
+        if (intent != null && CaptureIntents.isImageIntent(intent)) {
+            sheetState.value = CaptureSheetState(
+                fullText = "",
+                loading = true,
+                loadingMessage = "Reading text from the image…",
+            )
+        } else if (intent?.action == Intent.ACTION_SEND &&
+            ArticleExtractor.looksLikeUrl(intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty())
+        ) {
+            sheetState.value = CaptureSheetState(
+                fullText = "",
+                loading = true,
+                loadingMessage = "Extracting article…",
+            )
+        }
+
         lifecycleScope.launch {
             val resolved = resolveIntent(intent)
             sourceTypeState.value = resolved.sourceType
@@ -204,6 +220,29 @@ class CaptureSheetActivity : ComponentActivity() {
                 ),
             )
         }
+        intent.getStringExtra(CaptureIntents.EXTRA_CAPTURE_TEXT)?.let { text ->
+            val source = CaptureIntents.sourceType(intent, SourceType.CLIPBOARD)
+            return ResolvedCapture(
+                sourceType = source,
+                state = CaptureSheetState(
+                    fullText = text,
+                    title = intent.getStringExtra(Intent.EXTRA_SUBJECT),
+                    loading = false,
+                    errorMessage = if (text.isBlank()) {
+                        if (source == SourceType.CLIPBOARD) {
+                            "Clipboard is empty"
+                        } else {
+                            "Nothing to capture"
+                        }
+                    } else {
+                        null
+                    },
+                ),
+            )
+        }
+        if (CaptureIntents.isImageIntent(intent)) {
+            return ocrImages(intent)
+        }
         return when (intent.action) {
             Intent.ACTION_PROCESS_TEXT -> {
                 val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
@@ -212,7 +251,7 @@ class CaptureSheetActivity : ComponentActivity() {
                     state = CaptureSheetState(fullText = text, loading = false),
                 )
             }
-            Intent.ACTION_SEND -> {
+            Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> {
                 val shared = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
                 val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)
                 if (ArticleExtractor.looksLikeUrl(shared)) {
@@ -264,6 +303,44 @@ class CaptureSheetActivity : ComponentActivity() {
                     fullText = "",
                     loading = false,
                     errorMessage = "Unsupported capture intent",
+                ),
+            )
+        }
+    }
+
+    private suspend fun ocrImages(intent: Intent): ResolvedCapture {
+        val source = CaptureIntents.sourceType(intent, SourceType.SCREENSHOT)
+        val uris = CaptureIntents.imageUris(intent)
+        if (uris.isEmpty()) {
+            return ResolvedCapture(
+                sourceType = source,
+                state = CaptureSheetState(
+                    fullText = "",
+                    loading = false,
+                    errorMessage = "No image to read",
+                ),
+            )
+        }
+        return try {
+            val pages = uris.map { uri ->
+                VersoApp.instance.ocrEngine.recognizeUri(this, uri)
+            }
+            val text = pages.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
+            ResolvedCapture(
+                sourceType = source,
+                state = CaptureSheetState(
+                    fullText = text,
+                    loading = false,
+                    errorMessage = if (text.isBlank()) "No text found in that image" else null,
+                ),
+            )
+        } catch (error: Exception) {
+            ResolvedCapture(
+                sourceType = source,
+                state = CaptureSheetState(
+                    fullText = "",
+                    loading = false,
+                    errorMessage = error.message ?: "Could not read text from that image",
                 ),
             )
         }

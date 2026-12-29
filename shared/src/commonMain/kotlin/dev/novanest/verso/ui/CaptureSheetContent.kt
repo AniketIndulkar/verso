@@ -42,6 +42,7 @@ data class CaptureSheetState(
     val title: String? = null,
     val url: String? = null,
     val loading: Boolean = false,
+    val loadingMessage: String = "Preparing capture…",
     val errorMessage: String? = null,
 )
 
@@ -116,7 +117,7 @@ fun CaptureSheetContent(
             }
             if (state.loading) {
                 Text(
-                    "Extracting article…",
+                    state.loadingMessage,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 16.dp, bottom = 24.dp),
                 )

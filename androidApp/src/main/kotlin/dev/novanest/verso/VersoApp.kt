@@ -16,6 +16,7 @@ import dev.novanest.verso.sync.CaptureSyncEngine
 import dev.novanest.verso.sync.FirebaseSyncBackend
 import dev.novanest.verso.sync.SyncBackend
 import dev.novanest.verso.sync.UnavailableSyncBackend
+import dev.novanest.verso.ocr.MlKitOcrEngine
 import dev.novanest.verso.tutor.LiveTutorVoice
 import dev.novanest.verso.voice.MlKitAnswerInput
 import dev.novanest.verso.ai.TutorVoice
@@ -34,6 +35,8 @@ class VersoApp : Application() {
     lateinit var comprehensionAi: ComprehensionAi
         private set
     lateinit var answerInput: AnswerInput
+        private set
+    lateinit var ocrEngine: MlKitOcrEngine
         private set
     lateinit var tutorVoice: TutorVoice
         private set
@@ -57,6 +60,7 @@ class VersoApp : Application() {
         firebaseConfigured = FirebaseConfig.isPresent(this)
         comprehensionAi = AndroidComprehensionAiFactory.create(this)
         answerInput = MlKitAnswerInput(this)
+        ocrEngine = MlKitOcrEngine()
         tutorVoice = if (firebaseConfigured) LiveTutorVoice(this) else UnavailableTutorVoice()
         syncBackend = if (firebaseConfigured) FirebaseSyncBackend() else UnavailableSyncBackend
         syncEngine = CaptureSyncEngine(captureRepository, syncBackend)
