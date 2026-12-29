@@ -38,6 +38,7 @@ GoogleService-Info.plist
 !**/.env.example
 extension/config.json
 extension/src/firebase-config.ts
+web/.env
 functions/.secret.local
 **/*service-account*.json
 **/*-adminsdk-*.json

@@ -29,8 +29,9 @@ When you want Firebase AI Logic hybrid (`FirebaseHybridAi`), sync, or tutor call
 7. Copy `.firebaserc.example` to `.firebaserc` and set your project id.
 8. Copy `config/verso.config.example.json` to `config/verso.config.json` if `setup.sh` has not already.
 9. Deploy rules and functions: `npx firebase deploy --only firestore:rules,functions`.
-10. Grant the Functions service account the Service Account Token Creator role so pairing can mint custom tokens.
-11. After debug App Check tokens are registered, enforce App Check on Firestore and Functions.
+10. For the landing page, copy `web/.env.example` to `web/.env`, then `cd web && npm ci && npm run build`. Deploy Hosting with `npx firebase deploy --only hosting`.
+11. Grant the Functions service account the Service Account Token Creator role so pairing can mint custom tokens.
+12. After debug App Check tokens are registered, enforce App Check on Firestore and Functions.
 
 On the phone, open Inbox → Pair and show the 6-digit code. In the extension popup, choose Pair with phone and enter that code. Codes expire after 10 minutes and work once.
 

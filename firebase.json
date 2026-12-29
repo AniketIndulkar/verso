@@ -20,6 +20,14 @@
       ]
     }
   ],
+  "hosting": {
+    "public": "web/dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      { "source": "/privacy", "destination": "/privacy/index.html" },
+      { "source": "/privacy/", "destination": "/privacy/index.html" }
+    ]
+  },
   "emulators": {
     "auth": {
       "port": 9099

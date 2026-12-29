@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Verso helps you understand what you read. Capture a passage, answer three questions, and get a grounded grade."
+    />
+    <title>Verso — understand what you read</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#waitlist">Skip to waitlist</a>
+    <header>
+      <a class="brand" href="/">Verso</a>
+      <nav aria-label="Site">
+        <a href="/privacy/">Privacy</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Understand what you read, with almost no typing.</h1>
+      <p class="lede">
+        Capture a passage, answer three questions by voice, and get a grounded grade with a
+        verbatim quote. An optional tutor call can explain what you missed.
+      </p>
+      <ul class="points">
+        <li>Local-first capture and grading. An account is optional.</li>
+        <li>On-device questions where the phone supports them.</li>
+        <li>Open source. You can run your own copy.</li>
+      </ul>
+
+      <section id="waitlist" class="card" aria-labelledby="waitlist-heading">
+        <h2 id="waitlist-heading">Join the waitlist</h2>
+        <p>Leave an email. We store the address and the platform you pick, nothing else.</p>
+        <form id="waitlist-form" novalidate>
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            required
+            aria-describedby="waitlist-status"
+          />
+          <label for="platform">Platform</label>
+          <select id="platform" name="platform" required>
+            <option value="android">Android</option>
+            <option value="ios">iOS</option>
+            <option value="chrome">Chrome extension</option>
+            <option value="web">Web</option>
+          </select>
+          <button type="submit">Join waitlist</button>
+          <p id="waitlist-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <p>
+        Read the <a href="/privacy/">privacy policy</a>. Source is on
+        <a href="https://github.com/AniketIndulkar/verso">GitHub</a>.
+      </p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

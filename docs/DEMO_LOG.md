@@ -1,5 +1,10 @@
 # Demo log
 
+## 28 December 2026
+The landing page explains Verso, links to the privacy policy, and offers a waitlist form.
+`joinWaitlist` stores an email once; clients cannot read or write waitlist docs.
+Firebase Hosting is wired to `web/dist`. A custom domain is a separate hosting setup step.
+
 ## 27 December 2026
 After a weak quiz result or from the capture sheet, Call tutor opens a grounded EXPLAIN_MISSED or EXPLAIN_PARAGRAPH call.
 The call runs in a microphone foreground service with an ongoing notification and End, a 15-minute daily cap, and auto-end after 30 seconds of silence.

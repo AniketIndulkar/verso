@@ -3,9 +3,10 @@ import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { setGlobalOptions } from "firebase-functions/v2";
-import { FirestorePairingStore, FirestoreUsageStore } from "./firestoreStore.js";
+import { FirestorePairingStore, FirestoreUsageStore, FirestoreWaitlistStore } from "./firestoreStore.js";
 import { createPairingCode as allocatePairingCode, PairingError, redeemPairingCode as consumePairingCode } from "./pairing.js";
 import { recordTutorUsage as incrementTutorUsage, UsageError } from "./usage.js";
+import { joinWaitlist as storeWaitlistEmail, WaitlistError } from "./waitlist.js";
 
 initializeApp();
 
@@ -20,7 +21,7 @@ function clientKey(rawIp: string | undefined): string {
 }
 
 function toHttpsError(error: unknown): never {
-  if (error instanceof PairingError || error instanceof UsageError) {
+  if (error instanceof PairingError || error instanceof UsageError || error instanceof WaitlistError) {
     throw new HttpsError(error.code, error.message);
   }
   throw error;
@@ -71,6 +72,21 @@ export const recordTutorUsage = onCall(
         uid: request.auth?.uid,
         data: request.data,
         store: new FirestoreUsageStore(),
+      });
+    } catch (error) {
+      toHttpsError(error);
+    }
+  },
+);
+
+export const joinWaitlist = onCall(
+  { enforceAppCheck },
+  async (request) => {
+    try {
+      return await storeWaitlistEmail({
+        data: request.data,
+        store: new FirestoreWaitlistStore(),
+        nowMs: Date.now(),
       });
     } catch (error) {
       toHttpsError(error);

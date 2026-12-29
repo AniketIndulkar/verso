@@ -45,5 +45,9 @@ service cloud.firestore {
     match /pairingAttempts/{id} {
       allow read, write: if false;
     }
+
+    match /waitlist/{id} {
+      allow read, write: if false;
+    }
   }
 }
